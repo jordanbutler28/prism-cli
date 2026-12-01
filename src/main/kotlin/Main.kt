@@ -30,7 +30,7 @@ fun main() {
         when (readNextInt("Choose an option: ")) {
             1 -> tokenMenu()
             2 -> componentMenu()
-            //3 -> associationMenu()
+            3 -> associationMenu()
             0 -> {
                 running = false
                 println("Exiting Prism CLI.")
@@ -258,3 +258,68 @@ fun deleteComponent() {
     }
 }
 
+// --- Token-Component Association Menu ---
+
+private fun associationMenu() {
+    var inMenu = true
+    while (inMenu) {
+        println(
+            """
+            --- Token-Component Links ---
+            1. Link Token to Component
+            2. Unlink Token from Component
+            3. List All Links
+            0. Back
+            """.trimIndent(),
+        )
+        when (readNextInt("Choose an option: ")) {
+            1 -> linkTokenToComponent()
+            2 -> unlinkTokenFromComponent()
+            //3 -> listAllLinks()
+            0 -> inMenu = false
+            else -> println("Invalid option. Please try again.")
+        }
+    }
+}
+
+fun linkTokenToComponent() {
+    val componentId = readNextInt("Enter component ID: ")
+    val component = componentService.getComponents().firstOrNull { it.id == componentId }
+    if (component == null) {
+        println("Component $componentId not found.")
+        return
+    }
+
+    val tokenId = readNextInt("Enter token ID: ")
+    val token = tokenService.getTokens().firstOrNull { it.id == tokenId }
+    if (token == null) {
+        println("Token $tokenId not found.")
+        return
+    }
+
+    if (tokenComponentService.linkTokenToComponent(componentId, tokenId)) {
+        println("Linked component '${component.name}' (#$componentId) to token '${token.name}' (#$tokenId).")
+    } else {
+        println("Component #$componentId is already linked to token #$tokenId.")
+    }
+}
+
+fun unlinkTokenFromComponent() {
+    val componentId = readNextInt("Enter component ID: ")
+    if (componentService.getComponents().none { it.id == componentId }) {
+        println("Component $componentId not found.")
+        return
+    }
+
+    val tokenId = readNextInt("Enter token ID: ")
+    if (tokenService.getTokens().none { it.id == tokenId }) {
+        println("Token $tokenId not found.")
+        return
+    }
+
+    if (tokenComponentService.unlinkTokenFromComponent(componentId, tokenId)) {
+        println("Unlinked component #$componentId from token #$tokenId.")
+    } else {
+        println("No link found between component #$componentId and token #$tokenId.")
+    }
+}

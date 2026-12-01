@@ -33,4 +33,5 @@ class TokenComponentService {
     fun removeLinksForToken(tokenId: Int) {
         tokenComponents.removeIf { it.tokenId == tokenId }
     }
+
 }
