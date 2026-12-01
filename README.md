@@ -5,7 +5,14 @@ Prism provides a centralised, relational terminal hub to maintain consistency be
 
 ## Current Project Status
 
-The validation utilities, service layer CRUD/association logic, service unit tests, and the interactive **Token** and **Component** console menus in `main.kt` are in place. Interactive token–component linking is deferred to the next sprint/release, and full test verification is up next.
+## Release Overview (`v1.0.0`)
+
+This initial release delivers:
+* Domain models and display-formatted enums for design tokens, UI components, and token–component associations.
+* Input and enum validation utilities (`utils/`) for safe console interaction.
+* In-memory CRUD and association services (`service/`) backed by JUnit 5 unit tests.
+* Interactive console menus in `main.kt` for managing **Tokens** and **Components** with duplicate-name and ID existence checks.
+* Gradle tasks for JUnit 5 testing, JaCoCo code coverage reporting, and Dokka API documentation.
 
 ## Models
 
@@ -59,5 +66,6 @@ Choose an option: 2
 Name: brand-primary
 Type: Colour
 Value: #2563EB
+```
 ### Author
 Jordan Butler
