@@ -46,7 +46,7 @@ private fun printMainMenu() {
         === Prism CLI ===
         1. Manage Tokens
         2. Manage Components
-        3. Manage Token–Component Links
+        3. Manage Token Component Links
         0. Exit
         """.trimIndent(),
     )
@@ -265,7 +265,7 @@ private fun associationMenu() {
     while (inMenu) {
         println(
             """
-            --- Token-Component Links ---
+            --- Token Component Links ---
             1. Link Token to Component
             2. Unlink Token from Component
             3. List All Links
@@ -275,7 +275,7 @@ private fun associationMenu() {
         when (readNextInt("Choose an option: ")) {
             1 -> linkTokenToComponent()
             2 -> unlinkTokenFromComponent()
-            //3 -> listAllLinks()
+            3 -> listAllLinks()
             0 -> inMenu = false
             else -> println("Invalid option. Please try again.")
         }
@@ -321,5 +321,19 @@ fun unlinkTokenFromComponent() {
         println("Unlinked component #$componentId from token #$tokenId.")
     } else {
         println("No link found between component #$componentId and token #$tokenId.")
+    }
+}
+
+fun listAllLinks() {
+    val links = tokenComponentService.getAllLinks()
+    if (links.isEmpty()) {
+        println("No token-component links found.")
+        return
+    }
+
+    links.forEach { link ->
+        val componentName = componentService.getComponents().firstOrNull { it.id == link.componentId }?.name ?: "Unknown Component"
+        val tokenName = tokenService.getTokens().firstOrNull { it.id == link.tokenId }?.name ?: "Unknown Token"
+        println("Component #${link.componentId} ($componentName) <-> Token #${link.tokenId} ($tokenName)")
     }
 }

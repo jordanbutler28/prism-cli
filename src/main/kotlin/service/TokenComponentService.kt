@@ -34,4 +34,11 @@ class TokenComponentService {
         tokenComponents.removeIf { it.tokenId == tokenId }
     }
 
+    /**
+     * Returns all current token–component associations.
+     *
+     * @return list of all [TokenComponent] links currently stored.
+     */
+    fun getAllLinks(): List<TokenComponent> = tokenComponents.toList()
+
 }
