@@ -1,5 +1,9 @@
 plugins {
     kotlin("jvm") version "2.4.10"
+    // Plugin for Dokka - KDoc generating tool
+    id("org.jetbrains.dokka") version "2.2.0"
+    jacoco
+    application
 }
 
 group = "ie.setu"
@@ -15,6 +19,8 @@ dependencies {
     implementation("io.github.oshai:kotlin-logging-jvm:8.0.4")
     // Source: https://mvnrepository.com/artifact/org.slf4j/slf4j-simple
     implementation("org.slf4j:slf4j-simple:2.0.18")
+    // For generating a Dokka Site from KDoc
+    implementation("org.jetbrains.dokka:dokka-gradle-plugin:2.2.0")
 }
 
 kotlin {
@@ -23,4 +29,6 @@ kotlin {
 
 tasks.test {
     useJUnitPlatform()
+    //report is always generated after tests run
+    finalizedBy(tasks.jacocoTestReport)
 }
