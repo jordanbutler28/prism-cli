@@ -31,6 +31,7 @@ fun main() {
             1 -> tokenMenu()
             2 -> componentMenu()
             3 -> associationMenu()
+            4 -> reportsMenu()
             0 -> {
                 running = false
                 println("Exiting Prism CLI.")
@@ -44,10 +45,13 @@ private fun printMainMenu() {
     println(
         """
         === Prism CLI ===
+        
         1. Manage Tokens
         2. Manage Components
         3. Manage Token Component Links
+        4. Relational Search & Impact Reports
         0. Exit
+        
         """.trimIndent(),
     )
 }
@@ -60,11 +64,13 @@ private fun tokenMenu() {
         println(
             """
             --- Tokens ---
+            
             1. Add Token
             2. List Tokens
             3. Update Token
             4. Delete Token
             0. Back
+            
             """.trimIndent(),
         )
         when (readNextInt("Choose an option: ")) {
@@ -151,11 +157,13 @@ private fun componentMenu() {
         println(
             """
             --- Components ---
+            
             1. Add Component
             2. List Components
             3. Update Component
             4. Delete Component
             0. Back
+            
             """.trimIndent(),
         )
         when (readNextInt("Choose an option: ")) {
@@ -266,10 +274,12 @@ private fun associationMenu() {
         println(
             """
             --- Token Component Links ---
+            
             1. Link Token to Component
             2. Unlink Token from Component
             3. List All Links
             0. Back
+            
             """.trimIndent(),
         )
         when (readNextInt("Choose an option: ")) {
@@ -336,4 +346,125 @@ fun listAllLinks() {
         val tokenName = tokenService.getTokens().firstOrNull { it.id == link.tokenId }?.name ?: "Unknown Token"
         println("Component #${link.componentId} ($componentName) <-> Token #${link.tokenId} ($tokenName)")
     }
+}
+
+// --- Usage & Impact Reports Menu ---
+
+private fun reportsMenu() {
+    var inMenu = true
+    while (inMenu) {
+        println(
+            """
+            --- Usage & Impact Reports ---
+            
+            1. Token Impact Report
+            2. Component Dependency Report
+            3. Token Usage Summary & Unused Tokens
+            4. Design System Overview
+            0. Back
+            
+            """.trimIndent(),
+        )
+        when (readNextInt("Choose an option: ")) {
+            1 -> tokenImpactReport()
+            2 -> componentDependencyReport()
+            3 -> tokenUsageSummaryReport()
+            4 -> systemOverviewReport()
+            0 -> inMenu = false
+            else -> println("Invalid option. Please try again.")
+        }
+    }
+}
+
+fun tokenImpactReport() {
+    val tokenId = readNextInt("Enter token ID: ")
+    val token = tokenService.getTokens().firstOrNull { it.id == tokenId }
+    if (token == null) {
+        println("Token $tokenId not found.")
+        return
+    }
+
+    val affectedIds = tokenComponentService.getComponentIdsForToken(tokenId).toSet()
+    val affectedComponents = componentService.getComponents().filter { it.id in affectedIds }
+
+    println("\n=== Impact Report: Token #${token.id} '${token.name}' (${token.type.display}: ${token.value}) ===")
+    if (affectedComponents.isEmpty()) {
+        println("No components currently use this token (safe to modify or remove).")
+        return
+    }
+
+    println("Affected components (${affectedComponents.size}):")
+    affectedComponents.forEach { comp ->
+        println("  - #${comp.id} ${comp.name} [${comp.category.display} | ${comp.state.display}]")
+    }
+}
+
+fun componentDependencyReport() {
+    val componentId = readNextInt("Enter component ID: ")
+    val component = componentService.getComponents().firstOrNull { it.id == componentId }
+    if (component == null) {
+        println("Component $componentId not found.")
+        return
+    }
+
+    val linkedTokenIds = tokenComponentService.getTokenIdsForComponent(componentId).toSet()
+    val linkedTokens = tokenService.getTokens().filter { it.id in linkedTokenIds }
+
+    println("\n=== Dependency Report: Component #${component.id} '${component.name}' (${component.category.display}) ===")
+    if (linkedTokens.isEmpty()) {
+        println("This component has no linked design tokens.")
+        return
+    }
+
+    println("Linked tokens (${linkedTokens.size}):")
+    linkedTokens.forEach { token ->
+        println("  - #${token.id} ${token.name} [${token.type.display}] = ${token.value}")
+    }
+}
+
+fun tokenUsageSummaryReport() {
+    val tokens = tokenService.getTokens()
+    if (tokens.isEmpty()) {
+        println("No tokens available to report on.")
+        return
+    }
+
+    val links = tokenComponentService.getAllLinks()
+    val countsByTokenId = links.groupingBy { it.tokenId }.eachCount()
+
+    println("\n=== Token Usage Summary ===")
+    tokens
+        .sortedByDescending { countsByTokenId[it.id] ?: 0 }
+        .forEach { token ->
+            val count = countsByTokenId[token.id] ?: 0
+            val status = if (count == 0) " [UNUSED]" else ""
+            println("  - #${token.id} ${token.name} (${token.type.display}): $count component(s)$status")
+        }
+}
+
+fun systemOverviewReport() {
+    val tokens = tokenService.getTokens()
+    val components = componentService.getComponents()
+    val links = tokenComponentService.getAllLinks()
+
+    val usedTokenIds = links.map { it.tokenId }.toSet()
+    val styledComponentIds = links.map { it.componentId }.toSet()
+
+    val unusedTokenCount = tokens.count { it.id !in usedTokenIds }
+    val unstyledComponentCount = components.count { it.id !in styledComponentIds }
+    val avgTokensPerComponent = if (components.isEmpty()) 0.0 else links.size.toDouble() / components.size
+
+    println(
+        """
+        === Design System Overview ===
+        
+        Total Tokens:              ${tokens.size}
+        Total Components:          ${components.size}
+        Total Active Links:        ${links.size}
+        Unused Tokens:             $unusedTokenCount
+        Components Without Tokens: $unstyledComponentCount
+        Avg Tokens / Component:    ${"%.2f".format(avgTokensPerComponent)}
+        
+        """.trimIndent(),
+    )
 }
