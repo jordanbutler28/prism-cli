@@ -4,6 +4,7 @@ import model.Component
 import model.State
 import model.Token
 import model.Type
+import persistence.JSONSerializer
 import service.ComponentService
 import service.TokenComponentService
 import service.TokenService
@@ -575,4 +576,26 @@ private fun printTokenSummary(token: Token) {
     println("Name: ${token.name}")
     println("Type: ${token.type.display}")
     println("Value: ${formatTokenValuePreview(token)}")
+}
+
+// Persistence
+
+fun save() {
+    try {
+        tokenService.store()
+        componentService.store()
+        tokenComponentService.store()
+    } catch (e: Exception) {
+        System.err.println("Error writing to file: $e")
+    }
+}
+
+fun load() {
+    try {
+        tokenService.store()
+        componentService.store()
+        tokenComponentService.store()
+    } catch (e: Exception) {
+        System.err.println("Error reading from file: $e")
+    }
 }
