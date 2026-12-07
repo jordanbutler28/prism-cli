@@ -1,8 +1,12 @@
 package service
 
 import model.Token
+import persistence.Serializer
 
-class TokenService {
+class TokenService(
+    serializerType: Serializer,
+    ) {
+    private var serializer: Serializer = serializerType
     private var tokens = ArrayList<Token>()
     private var lastId = 0
 
@@ -58,5 +62,14 @@ class TokenService {
             it.type.display.equals(enumType, ignoreCase = true) ||
                 it.type.name.equals(enumType, ignoreCase = true)
         }
+    }
+
+    fun load() {
+        val array = serializer.read(Array<Token>::class.java)
+        tokens = array.toCollection(ArrayList())
+    }
+
+    fun store() {
+        serializer.write(tokens)
     }
 }
