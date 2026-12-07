@@ -23,6 +23,10 @@ dependencies {
     implementation("org.slf4j:slf4j-simple:2.0.18")
     // For generating a Dokka Site from KDoc
     implementation("org.jetbrains.dokka:dokka-gradle-plugin:2.2.0")
+    // For streaming XML and JSON objects to files
+    implementation("tools.jackson.core:jackson-databind:3.1.4")
+    implementation("tools.jackson.module:jackson-module-kotlin:3.1.4")
+    implementation("tools.jackson.dataformat:jackson-dataformat-xml:3.1.4")
 }
 
 kotlin {

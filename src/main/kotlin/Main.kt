@@ -4,6 +4,7 @@ import model.Component
 import model.State
 import model.Token
 import model.Type
+import persistence.JSONSerializer
 import service.ComponentService
 import service.TokenComponentService
 import service.TokenService
@@ -14,14 +15,16 @@ import utils.readValidCategory
 import utils.readValidDimension
 import utils.readValidState
 import utils.readValidType
+import java.io.File
 
-val tokenService = TokenService()
-val componentService = ComponentService()
-val tokenComponentService = TokenComponentService()
+val tokenService = TokenService(JSONSerializer(File("tokens.json")))
+val componentService = ComponentService(JSONSerializer(File("components.json")))
+val tokenComponentService = TokenComponentService(JSONSerializer(File("tokenComponents.json")))
 private val logger = KotlinLogging.logger {}
 
 fun main() {
     logger.info { "Prism CLI started" }
+    load()
     var running = true
 
     while (running) {
@@ -43,7 +46,18 @@ fun main() {
                 reportsMenu()
             }
 
+            5 -> {
+                save()
+                println("Saved data to JSON files.")
+            }
+
+            6 -> {
+                load()
+                println("Loaded saved data")
+            }
+
             0 -> {
+                save()
                 running = false
                 println("Exiting Prism CLI.")
             }
@@ -64,6 +78,8 @@ private fun printMainMenu() {
         2. Manage Components
         3. Manage Token Component Links
         4. Relational Search & Impact Reports
+        5. Save Data
+        6. Load Data
         0. Exit
         
         """.trimIndent(),
@@ -575,4 +591,38 @@ private fun printTokenSummary(token: Token) {
     println("Name: ${token.name}")
     println("Type: ${token.type.display}")
     println("Value: ${formatTokenValuePreview(token)}")
+}
+
+// Persistence
+
+fun save() {
+    try {
+        tokenService.store()
+        componentService.store()
+        tokenComponentService.store()
+    } catch (e: Exception) {
+        System.err.println("Error writing to file: $e")
+    }
+}
+
+fun load() {
+    try {
+        val tokensFile = File("tokens.json")
+        if (tokensFile.exists() && tokensFile.length() > 0L) {
+            tokenService.load()
+        }
+
+        val componentsFile = File("components.json")
+        if (componentsFile.exists() && componentsFile.length() > 0L) {
+            componentService.load()
+        }
+
+        val linksFile = File("tokenComponents.json")
+        if (linksFile.exists() && linksFile.length() > 0L) {
+            tokenComponentService.load()
+        }
+    } catch (e: Exception) {
+        logger.error(e) { "Error reading from file" }
+        e.printStackTrace()
+    }
 }

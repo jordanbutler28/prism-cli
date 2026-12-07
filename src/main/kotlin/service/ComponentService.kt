@@ -1,8 +1,12 @@
 package service
 
 import model.Component
+import persistence.Serializer
 
-class ComponentService {
+class ComponentService(
+    serializerType: Serializer,
+    ) {
+    private var serializer: Serializer = serializerType
     private var components = ArrayList<Component>()
     private var lastId = 0
 
@@ -69,5 +73,15 @@ class ComponentService {
             it.state.display.equals(enumState, ignoreCase = true) ||
                 it.state.name.equals(enumState, ignoreCase = true)
         }
+    }
+
+    fun load() {
+        val array = serializer.read(Array<Component>::class.java)
+        components = array.toCollection(ArrayList())
+        lastId = components.maxOfOrNull { it.id } ?: 0
+    }
+
+    fun store() {
+        serializer.write(components)
     }
 }

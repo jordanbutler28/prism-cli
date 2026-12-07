@@ -1,9 +1,13 @@
 package service
 
 import model.TokenComponent
+import persistence.Serializer
 
-class TokenComponentService {
-    private val tokenComponents = ArrayList<TokenComponent>()
+class TokenComponentService(
+    serializerType: Serializer,
+    ) {
+    private var serializer: Serializer = serializerType
+    private var tokenComponents = ArrayList<TokenComponent>()
 
     fun linkTokenToComponent(
         componentId: Int,
@@ -45,4 +49,14 @@ class TokenComponentService {
      * @return list of all [TokenComponent] links currently stored.
      */
     fun getAllLinks(): List<TokenComponent> = tokenComponents.toList()
+
+
+    fun load() {
+        val array = serializer.read(Array<TokenComponent>::class.java)
+        tokenComponents = array.toCollection(ArrayList())
+    }
+
+    fun store() {
+        serializer.write(tokenComponents)
+    }
 }
