@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import persistence.JSONSerializer
+import java.io.File
 
 class TokenServiceTest {
     private lateinit var emptyTokenService: TokenService
@@ -26,8 +28,8 @@ class TokenServiceTest {
         token4 = Token(0, "Card Radius", Type.BORDER_RADIUS, "8px")
         token5 = Token(0, "Elevation Low", Type.SHADOW, "0 2px 4px rgba(0,0,0,0.1)")
 
-        emptyTokenService = TokenService()
-        populatedTokenService = TokenService()
+        emptyTokenService = TokenService(JSONSerializer(File("tokens.json")))
+        populatedTokenService = TokenService(JSONSerializer(File("tokens.json")))
 
         populatedTokenService.addToken(token1)
         populatedTokenService.addToken(token2)

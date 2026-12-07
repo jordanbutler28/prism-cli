@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import persistence.JSONSerializer
+import java.io.File
 
 class TokenComponentServiceTest {
     private lateinit var emptyService: TokenComponentService
@@ -13,8 +15,8 @@ class TokenComponentServiceTest {
 
     @BeforeEach
     fun setUp() {
-        emptyService = TokenComponentService()
-        populatedService = TokenComponentService()
+        emptyService = TokenComponentService(JSONSerializer(File("tokenComponents.json")))
+        populatedService = TokenComponentService(JSONSerializer(File("tokenComponents.json")))
 
         // Component 1 linked to Tokens 1 and 2; Component 2 linked to Token 2
         populatedService.linkTokenToComponent(componentId = 1, tokenId = 1)

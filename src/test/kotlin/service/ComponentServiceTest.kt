@@ -7,8 +7,12 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import persistence.JSONSerializer
+import java.io.File
+import java.nio.file.Path
 
 class ComponentServiceTest {
     private lateinit var emptyComponentService: ComponentService
@@ -27,8 +31,8 @@ class ComponentServiceTest {
         comp4 = Component(0, "Top Nav Bar", Category.NAVIGATION, State.DEFAULT, 320, 56)
         comp5 = Component(0, "Modal Dialog", Category.OVERLAYS, State.DEFAULT, 400, 200)
 
-        emptyComponentService = ComponentService()
-        populatedComponentService = ComponentService()
+        emptyComponentService = ComponentService(JSONSerializer(File("components.json")))
+        populatedComponentService = ComponentService(JSONSerializer(File("components.json")))
 
         populatedComponentService.addComponent(comp1)
         populatedComponentService.addComponent(comp2)
@@ -243,6 +247,108 @@ class ComponentServiceTest {
         fun `getComponentsByState returns empty list for unmatched state or empty service`() {
             assertTrue(populatedComponentService.getComponentsByState("Disabled").isEmpty())
             assertTrue(emptyComponentService.getComponentsByState("Default").isEmpty())
+        }
+    }
+
+    @Nested
+    inner class Persistence {
+        @TempDir
+        lateinit var tempDir: Path
+
+        private fun tempJsonFile(name: String = "components.json"): File = tempDir.resolve(name).toFile()
+
+        @Test
+        fun `store writes components to json file`() {
+            val file = tempJsonFile()
+            val service = ComponentService(JSONSerializer(file))
+            service.addComponent(comp1)
+            service.addComponent(comp2)
+
+            service.store()
+
+            assertTrue(file.exists())
+            assertTrue(file.length() > 0L)
+        }
+
+        @Test
+        fun `load restores stored components with all properties and ids`() {
+            val file = tempJsonFile()
+            val writerService = ComponentService(JSONSerializer(file))
+            writerService.addComponent(comp1)
+            writerService.addComponent(comp2)
+            writerService.store()
+
+            val readerService = ComponentService(JSONSerializer(file))
+            readerService.load()
+
+            val loaded = readerService.getComponents()
+            assertEquals(2, loaded.size)
+            assertEquals(1, loaded[0].id)
+            assertEquals("Primary Button", loaded[0].name)
+            assertEquals(Category.ACTIONS, loaded[0].category)
+            assertEquals(State.DEFAULT, loaded[0].state)
+            assertEquals(80, loaded[0].minWidth)
+            assertEquals(40, loaded[0].minHeight)
+
+            assertEquals(2, loaded[1].id)
+            assertEquals("Text Input", loaded[1].name)
+            assertEquals(Category.INPUTS, loaded[1].category)
+            assertEquals(State.ACTIVE, loaded[1].state)
+            assertEquals(160, loaded[1].minWidth)
+            assertEquals(44, loaded[1].minHeight)
+        }
+
+        @Test
+        fun `load recovers lastId so new components get next sequential id`() {
+            val file = tempJsonFile()
+            val writerService = ComponentService(JSONSerializer(file))
+            writerService.addComponent(comp1) // id 1
+            writerService.addComponent(comp2) // id 2
+            writerService.addComponent(comp3) // id 3
+            writerService.deleteComponent(3) // remove highest id, keeps max id at 2 or 3 depending on lastId logic
+            writerService.store()
+
+            val reloadedService = ComponentService(JSONSerializer(file))
+            reloadedService.load()
+            reloadedService.addComponent(comp5)
+
+            val added = reloadedService.getComponents().last()
+            assertEquals("Modal Dialog", added.name)
+            assertTrue(added.id > 2)
+        }
+
+        @Test
+        fun `store and load handle empty component list`() {
+            val file = tempJsonFile()
+            val service = ComponentService(JSONSerializer(file))
+            service.store()
+
+            val reloaded = ComponentService(JSONSerializer(file))
+            reloaded.load()
+
+            assertTrue(reloaded.getComponents().isEmpty())
+        }
+
+        @Test
+        fun `store reflects updates and deletions after reload`() {
+            val file = tempJsonFile()
+            val service = ComponentService(JSONSerializer(file))
+            service.addComponent(comp1)
+            service.addComponent(comp2)
+            service.updateComponent(1, Component(0, "Renamed Button", Category.ACTIONS, State.HOVER, 90, 45))
+            service.deleteComponent(2)
+            service.store()
+
+            val reloaded = ComponentService(JSONSerializer(file))
+            reloaded.load()
+
+            val components = reloaded.getComponents()
+            assertEquals(1, components.size)
+            assertEquals(1, components[0].id)
+            assertEquals("Renamed Button", components[0].name)
+            assertEquals(State.HOVER, components[0].state)
+            assertEquals(90, components[0].minWidth)
+            assertEquals(45, components[0].minHeight)
         }
     }
 }
