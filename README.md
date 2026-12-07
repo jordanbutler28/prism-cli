@@ -3,8 +3,90 @@
 A console driven design system management application. Designed for frontend engineers and UI designers to manage, audit and export design tokens and UI components.
 Prism provides a centralised, relational terminal hub to maintain consistency between design primitives and code.
 
-## Current Project Status
+## Features (v3.0)
 
+- **Design Tokens:** Add, list, update, delete, search by name or value, and filter by type (with ANSI colour previews for colour tokens).
+- **UI Components:** Add, list, update, delete, search by name, and filter by category or state.
+- **Token–Component Links:** Link and unlink tokens and components, list active associations, and automatically clean up links when a token or component is deleted.
+- **Impact & Usage Reports:** Inspect token impact, component dependencies, token usage counts (including unused tokens), and design system overview metrics.
+- **JSON Persistence & ID Recovery:** Save and load state across `tokens.json`, `components.json`, and `tokenComponents.json` (auto-loaded on startup and saved on exit), recovering `lastId` so new records continue with unique IDs.
+- **Token-Only CSS Export:** Export stored design tokens into a `:root` CSS custom properties stylesheet (`.css`) with automatic name sanitisation (`--sanitised-name: value;`).
+
+## Models
+
+- **Token**: Represents a design token with `id`, `name`, `type` (`Type`), and `value`, overriding `toString()` to format `${type.display}` cleanly for display.
+- **Component**: Represents a UI component with `id`, `name`, `category`, `state`, `minWidth`, and `minHeight`, using `.display` formatting in `toString()`.
+- **TokenComponent**: Represents a link between a token ID and a component ID managed via `TokenComponentService`.
+
+## Project Structure
+
+```text
+src/
+├── main/kotlin/
+│   ├── Main.kt                  # CLI menus, prompts, persistence & export orchestration
+│   ├── model/                   # Token, Component, link, and enum domain models
+│   ├── service/                 # TokenService, ComponentService, TokenComponentService
+│   ├── persistence/             # Serializer, JSONSerializer, CSSTokenExporter
+│   └── utils/                   # Input validation and formatting helpers
+└── test/kotlin/                 # JUnit 5 unit tests (services, JSON persistence, CSS export)
+```
+## Sample Console Outputs
+
+### Main Menu
+```text
+=== Prism CLI ===
+1. Manage Tokens
+2. Manage Components
+3. Manage Token–Component Links
+4. Usage & Impact Reports
+5. Save Data
+6. Load Data
+7. Export Tokens to CSS
+0. Exit
+Choose an option: 1
+```
+
+### Token Menu
+```text
+--- Tokens ---
+1. Add Token
+2. List Tokens
+3. Update Token
+4. Delete Token
+5. Search Tokens by (Name / Value)
+6. Filter by Type
+0. Back
+
+Choose an option: 1
+
+Token name: brand-primary
+Token type: Colour
+Token value: (ANSI colour preview) (#2563EB)
+Token added with ID 1.
+
+Choose an option: 2
+
+#1
+Name: brand-primary
+Type: Colour
+Value: #2563EB
+```
+
+### Component Menu
+```text
+ --- Components ---
+            
+1. Add Component
+2. List Components
+3. Update Component
+4. Delete Component
+5. Search Components (name)
+6. Find Components by Category
+7. Find Components by State
+0. Back
+            
+```
+## Previous Releases
 ### Release Overview (`v2.1`)
 
 Improvements to Prism CLI with 24-Bit ANSI **Colour Swatches**: Renders background colour swatches with automatic terminal colour reset (`\u001B[0m`) for valid `#RGB` and `#RRGGBB` `Type.COLOUR` tokens across token listings, search results, type filters, and usage/impact reports, while falling back safely to plain text for invalid hex values or non-colour tokens.
@@ -27,63 +109,6 @@ This initial release delivers:
 - In-memory CRUD and association services (`service/`) backed by JUnit 5 unit tests.
 - Interactive console menus in `main.kt` for managing **Tokens** and **Components** with duplicate-name and ID existence checks.
 - Gradle tasks for JUnit 5 testing, JaCoCo code coverage reporting, and Dokka API documentation.
-
-## Models
-
-- **Token**: Represents a design token with `id`, `name`, `type` (`Type`), and `value`, overriding `toString()` to format `${type.display}` cleanly for display.
-- **Component**: Represents a UI component with `id`, `name`, `category` (`Category`), `state` (`State`), `minWidth`, and `minHeight`, using `.display` formatting in `toString()`.
-- **TokenComponent**: Represents a link between a token ID and a component ID managed via `TokenComponentService`.
-
-## Project Structure
-
-- **`model/`**: (`Token`, `Component`, `TokenComponent`) and enums (`Type`, `Category`, `State`).
-- **`utils/`**:
-  - `UserInput.kt`: Console input helpers (`readNextInt`, `readNextLine`, `readNonBlankLine`).
-  - `NumberUtilities.kt`: Numeric validation helpers (`validRange`, `isNonNegative`).
-  - `EnumUtilities.kt`: Enum validation helpers and option sets.
-  - `ValidateInput.kt`: Prompt-retry loops (`readValidType`, `readValidCategory`, `readValidState`, `readValidDimension`, etc.) backed by enum checks and numeric validation.
-- **`service/`**:
-  - `TokenService.kt`: Create, list, update, delete, search (`searchTokens`), and filter (`getTokensByType`) tokens with auto-incrementing IDs starting at `1`.
-  - `ComponentService.kt`: Create, list, update, delete, search (`searchComponentsByName`), and filter (`getComponentsByCategory`, `getComponentsByState`) components with auto-incrementing IDs starting at `1`.
-  - `TokenComponentService.kt`: Link/unlink `(componentId, tokenId)` pairs, block duplicates, list all links (`getAllLinks`), query linked IDs in both directions, and clean up links by token or component ID.
-- **`main.kt`**: Interactive CLI menu with **Manage Tokens**, **Manage Components**, **Manage Token-Component Links**, and **Usage & Impact Reports**, including search/filter flows, duplicate-name checks, existence checks, and input validation.
-- **`src/test/kotlin/`**: JUnit 5 test suites (`TokenServiceTest`, `ComponentServiceTest`, `TokenComponentServiceTest`) covering CRUD, linking/unlinking edge cases, usage/impact queries, and search/filtering.
-
-## Sample Console Outputs
-
-### Adding, Searching, Linking, and Reporting
-```text
-=== Prism CLI ===
-1. Manage Tokens
-2. Manage Components
-3. Manage Token–Component Links
-4. Usage & Impact Reports
-0. Exit
-Choose an option: 1
-
---- Tokens ---
-1. Add Token
-2. List Tokens
-3. Update Token
-4. Delete Token
-5. Search Tokens by (Name / Value)
-6. Filter by Type
-0. Back
-
-Choose an option: 1
-
-Token name: brand-primary
-Token type: Colour
-Token value: #2563EB
-Token added with ID 1.
-
-Choose an option: 2
-
-#1
-Name: brand-primary
-Type: Colour
-Value: #2563EB
-```
 
 ## Author
 Jordan Butler

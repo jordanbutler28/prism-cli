@@ -83,7 +83,7 @@ private fun printMainMenu() {
         1. Manage Tokens
         2. Manage Components
         3. Manage Token Component Links
-        4. Relational Search & Impact Reports
+        4. Usage & Impact Reports
         5. Save Data
         6. Load Data
         7. Export Tokens to CSS
