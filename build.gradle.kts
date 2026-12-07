@@ -54,3 +54,15 @@ tasks.jar {
             .map { zipTree(it) }
     })
 }
+
+tasks.register<Copy>("packageReleaseBundle") {
+    group = "distribution"
+    description = "Packages the runnable fat JAR and README into a release directory."
+    dependsOn("jar")
+
+    from(layout.buildDirectory.dir("libs")) {
+        include("*.jar")
+    }
+    from("README.md")
+    into(layout.buildDirectory.dir("distribution/prism-cli"))
+}
