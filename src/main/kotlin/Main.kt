@@ -196,6 +196,9 @@ private fun componentMenu() {
             2. List Components
             3. Update Component
             4. Delete Component
+            5. Search Components (name)
+            6. Find Components by Category
+            7. Find Components by State
             0. Back
             
             """.trimIndent(),
@@ -205,6 +208,9 @@ private fun componentMenu() {
             2 -> listAllComponents()
             3 -> updateComponent()
             4 -> deleteComponent()
+            5 -> searchComponents()
+            6 -> findCompByCategory()
+            7 -> findCompByState()
             0 -> inMenu = false
             else -> println("Invalid option. Please try again.")
         }
@@ -297,6 +303,51 @@ fun deleteComponent() {
         println("Component $id deleted and its links cleaned up.")
     } else {
         println("Component $id not found.")
+    }
+}
+
+fun searchComponents() {
+    if (componentService.getComponents().isEmpty()) {
+        println("No components stored.")
+        return
+    }
+    val query = readNonBlankLine("Enter component name to search: ")
+    val matches = componentService.searchComponentsByName(query)
+    if (matches.isEmpty()) {
+        println("No components matching '$query'.")
+    } else {
+        println("Matching components (${matches.size}):")
+        matches.forEach { println(it) }
+    }
+}
+
+fun findCompByCategory() {
+    if (componentService.getComponents().isEmpty()) {
+        println("No components stored.")
+        return
+    }
+    val category = readValidCategory("Component category: ")
+    val matches = componentService.getComponentsByCategory(category)
+    if (matches.isEmpty()) {
+        println("No components found for category '$category'.")
+    } else {
+        println("Components in category '$category' (${matches.size}):")
+        matches.forEach { println(it) }
+    }
+}
+
+fun findCompByState() {
+    if (componentService.getComponents().isEmpty()) {
+        println("No components stored.")
+        return
+    }
+    val state = readValidState("Component state: ")
+    val matches = componentService.getComponentsByState(state)
+    if (matches.isEmpty()) {
+        println("No components found for state '$state'.")
+    } else {
+        println("Components in state '$state' (${matches.size}):")
+        matches.forEach { println(it) }
     }
 }
 
