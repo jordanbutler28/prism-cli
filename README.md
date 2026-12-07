@@ -5,15 +5,21 @@ Prism provides a centralised, relational terminal hub to maintain consistency be
 
 ## Current Project Status
 
-### Release Overview (`v2.0.0`)
+### Release Overview (`v2.1`)
 
-Sprint 2 expands Prism CLI with relational linking/unlinking, usage and impact analytics, search and filtering, and broader JUnit 5 test coverage:
+Improvements to Prism CLI with 24-Bit ANSI **Colour Swatches**: Renders background colour swatches with automatic terminal colour reset (`\u001B[0m`) for valid `#RGB` and `#RRGGBB` `Type.COLOUR` tokens across token listings, search results, type filters, and usage/impact reports, while falling back safely to plain text for invalid hex values or non-colour tokens.
+
+Additionally enhanced Gradle capabilities and created GitHub Actions workflow.
+
+### Release Overview (`v2.0`)
+
+Expands Prism CLI with relational linking/unlinking, usage and impact analytics, search and filtering, and broader JUnit 5 test coverage:
 - **Token–Component Associations:** Link and unlink tokens and components via `(componentId, tokenId)` flows, list active links, and cascade-clean associations on delete.
 - **Usage & Impact Reports:** Inspect token impact across components, component token dependencies, token usage counts with `[UNUSED]` markers, and a design system overview.
 - **Search & Filtering:** Case-insensitive search and attribute filtering across tokens (`searchTokens`, `getTokensByType`) and components (`searchComponentsByName`, `getComponentsByCategory`, `getComponentsByState`).
 - **Expanded Test & Build Verification:** Expanded JUnit 5 test coverage for linking/unlinking edge cases, report query logic, and search/filter criteria alongside JUnit 5, JaCoCo, and Dokka tasks.
 
-### Release Overview (`v1.0.0`)
+### Release Overview (`v1.0`)
 
 This initial release delivers:
 - Domain models and display-formatted enums for design tokens, UI components, and token–component associations.
