@@ -83,9 +83,65 @@ Value: #2563EB
 5. Search Components (name)
 6. Find Components by Category
 7. Find Components by State
-0. Back
-            
+0. Back           
 ```
+
+### Token Component Links Menu
+```text
+--- Token Component Links ---
+
+1. Link Token to Component
+2. Unlink Token from Component
+3. List All Links
+0. Back
+Choose an option: 3
+Component #1 (Primary Button) <-> Token #1 (Brand Primary)
+Component #1 (Primary Button) <-> Token #2 (Body Font Size)
+```
+
+### Usage & Impact Reports
+```text
+--- Usage & Impact Reports ---
+
+1. Token Impact Report
+2. Component Dependency Report
+3. Token Usage Summary & Unused Tokens
+4. Design System Overview
+0. Back
+
+Choose an option: 1
+Enter token ID: 1
+=== Impact Report: Token #1 'Brand Primary' (Colour: #0057FF) ===
+Affected components (2):
+  - #1 Primary Button [Actions | Default]
+  - #4 Top Nav Bar [Navigation | Default]
+
+Choose an option: 2
+Enter component ID: 1
+
+=== Dependency Report: Component #1 'Primary Button' (Actions) ===
+Linked tokens (2):
+  - #1 Brand Primary [Colour] = #0057FF
+  - #2 Body Font Size [Typography] = 16px
+
+Choose an option: 3
+
+=== Token Usage Summary ===
+  - #1 Brand Primary (Colour: #0057FF): 2 component(s)
+  - #2 Body Font Size (Typography: 16px): 1 component(s)
+  - #3 Space Medium (Spacing: 16): 0 component(s) [UNUSED]
+Choose an option: 4
+
+=== Design System Overview ===
+
+Total Tokens:              3
+Total Components:          4
+Total Active Links:        3
+Unused Tokens:             1
+Components Without Tokens: 2
+Avg Tokens / Component:    0.75
+```
+
 ## Previous Releases
 ### Release Overview (`v2.1`)
 
