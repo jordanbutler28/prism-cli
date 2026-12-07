@@ -1,48 +1,57 @@
 # Prism CLI
 
-A console driven design system management application. Designed for frontend engineers and UI designers to manage, audit and export design tokens and UI components. 
-Prism provides a centralised, relational terminal hub to maintain consistency between design primitives and code.  
+A console driven design system management application. Designed for frontend engineers and UI designers to manage, audit and export design tokens and UI components.
+Prism provides a centralised, relational terminal hub to maintain consistency between design primitives and code.
 
 ## Current Project Status
 
-## Release Overview (`v1.0.0`)
+### Release Overview (`v2.0.0`)
+
+Sprint 2 expands Prism CLI with relational linking/unlinking, usage and impact analytics, search and filtering, and broader JUnit 5 test coverage:
+- **Token–Component Associations:** Link and unlink tokens and components via `(componentId, tokenId)` flows, list active links, and cascade-clean associations on delete.
+- **Usage & Impact Reports:** Inspect token impact across components, component token dependencies, token usage counts with `[UNUSED]` markers, and a design system overview.
+- **Search & Filtering:** Case-insensitive search and attribute filtering across tokens (`searchTokens`, `getTokensByType`) and components (`searchComponentsByName`, `getComponentsByCategory`, `getComponentsByState`).
+- **Expanded Test & Build Verification:** Expanded JUnit 5 test coverage for linking/unlinking edge cases, report query logic, and search/filter criteria alongside JUnit 5, JaCoCo, and Dokka tasks.
+
+### Release Overview (`v1.0.0`)
 
 This initial release delivers:
-* Domain models and display-formatted enums for design tokens, UI components, and token–component associations.
-* Input and enum validation utilities (`utils/`) for safe console interaction.
-* In-memory CRUD and association services (`service/`) backed by JUnit 5 unit tests.
-* Interactive console menus in `main.kt` for managing **Tokens** and **Components** with duplicate-name and ID existence checks.
-* Gradle tasks for JUnit 5 testing, JaCoCo code coverage reporting, and Dokka API documentation.
+- Domain models and display-formatted enums for design tokens, UI components, and token–component associations.
+- Input and enum validation utilities (`utils/`) for safe console interaction.
+- In-memory CRUD and association services (`service/`) backed by JUnit 5 unit tests.
+- Interactive console menus in `main.kt` for managing **Tokens** and **Components** with duplicate-name and ID existence checks.
+- Gradle tasks for JUnit 5 testing, JaCoCo code coverage reporting, and Dokka API documentation.
 
 ## Models
 
-* **Token**: Represents a design token with `id`, `name`, `type` (`Type`), and `value`, overriding `toString()` to format `${type.display}` cleanly for display.
-* **Component**: Represents a UI component with `id`, `name`, `category` (`Category`), `state` (`State`), `minWidth`, and `minHeight`, using `.display` formatting in `toString()`.
-* **TokenComponent**: Represents a link between a token ID and a component ID managed via `TokenComponentService`.
+- **Token**: Represents a design token with `id`, `name`, `type` (`Type`), and `value`, overriding `toString()` to format `${type.display}` cleanly for display.
+- **Component**: Represents a UI component with `id`, `name`, `category` (`Category`), `state` (`State`), `minWidth`, and `minHeight`, using `.display` formatting in `toString()`.
+- **TokenComponent**: Represents a link between a token ID and a component ID managed via `TokenComponentService`.
 
 ## Project Structure
 
-* **`model/`**:  (`Token`, `Component`, `TokenComponent`) and enums (`Type`, `Category`, `State`).
-* **`utils/`**:
-  * `UserInput.kt`: Console input helpers (`readNextInt`, `readNextLine`, `readNonBlankLine`).
-  * `NumberUtilities.kt`: Numeric validation helpers (`validRange`, `isNonNegative`).
-  * `EnumUtilities.kt`: Enum validation helpers and option sets.
-  * `ValidateInput.kt`: Prompt-retry loops (`readValidType`, `readValidCategory`, `readValidState`, `readValidDimension`, etc.) backed by enum checks and numeric validation.
-* **`service/`**:
-  * `TokenService.kt`: Create, list, update, and delete tokens with auto-incrementing IDs starting at `1`.
-  * `ComponentService.kt`: Create, list, update, and delete components with auto-incrementing IDs starting at `1`.
-  * `TokenComponentService.kt`: Manage links/unlinks between components and tokens, block duplicate pairs, query linked IDs in both directions, and clean up links by token or component ID.
-* **`main.kt`**: Interactive CLI menu with **Manage Tokens** and **Manage Components** CRUD flows, case-insensitive duplicate name checks, existence checks, and input validation.
-* **`src/test/kotlin/`**: JUnit 5 test suites (`TokenServiceTest`, `ComponentServiceTest`, `TokenComponentServiceTest`
+- **`model/`**: (`Token`, `Component`, `TokenComponent`) and enums (`Type`, `Category`, `State`).
+- **`utils/`**:
+  - `UserInput.kt`: Console input helpers (`readNextInt`, `readNextLine`, `readNonBlankLine`).
+  - `NumberUtilities.kt`: Numeric validation helpers (`validRange`, `isNonNegative`).
+  - `EnumUtilities.kt`: Enum validation helpers and option sets.
+  - `ValidateInput.kt`: Prompt-retry loops (`readValidType`, `readValidCategory`, `readValidState`, `readValidDimension`, etc.) backed by enum checks and numeric validation.
+- **`service/`**:
+  - `TokenService.kt`: Create, list, update, delete, search (`searchTokens`), and filter (`getTokensByType`) tokens with auto-incrementing IDs starting at `1`.
+  - `ComponentService.kt`: Create, list, update, delete, search (`searchComponentsByName`), and filter (`getComponentsByCategory`, `getComponentsByState`) components with auto-incrementing IDs starting at `1`.
+  - `TokenComponentService.kt`: Link/unlink `(componentId, tokenId)` pairs, block duplicates, list all links (`getAllLinks`), query linked IDs in both directions, and clean up links by token or component ID.
+- **`main.kt`**: Interactive CLI menu with **Manage Tokens**, **Manage Components**, **Manage Token-Component Links**, and **Usage & Impact Reports**, including search/filter flows, duplicate-name checks, existence checks, and input validation.
+- **`src/test/kotlin/`**: JUnit 5 test suites (`TokenServiceTest`, `ComponentServiceTest`, `TokenComponentServiceTest`) covering CRUD, linking/unlinking edge cases, usage/impact queries, and search/filtering.
 
 ## Sample Console Outputs
 
-### Adding and Listing Tokens
+### Adding, Searching, Linking, and Reporting
 ```text
 === Prism CLI ===
 1. Manage Tokens
 2. Manage Components
 3. Manage Token–Component Links
+4. Usage & Impact Reports
 0. Exit
 Choose an option: 1
 
@@ -51,6 +60,8 @@ Choose an option: 1
 2. List Tokens
 3. Update Token
 4. Delete Token
+5. Search Tokens by (Name / Value)
+6. Filter by Type
 0. Back
 
 Choose an option: 1
@@ -67,5 +78,6 @@ Name: brand-primary
 Type: Colour
 Value: #2563EB
 ```
-### Author
+
+## Author
 Jordan Butler
