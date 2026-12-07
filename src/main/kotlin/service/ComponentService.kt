@@ -5,7 +5,7 @@ import persistence.Serializer
 
 class ComponentService(
     serializerType: Serializer,
-    ) {
+) {
     private var serializer: Serializer = serializerType
     private var components = ArrayList<Component>()
     private var lastId = 0

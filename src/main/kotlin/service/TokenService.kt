@@ -5,7 +5,7 @@ import persistence.Serializer
 
 class TokenService(
     serializerType: Serializer,
-    ) {
+) {
     private var serializer: Serializer = serializerType
     private var tokens = ArrayList<Token>()
     private var lastId = 0

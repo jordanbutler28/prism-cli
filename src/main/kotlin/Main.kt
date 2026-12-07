@@ -4,8 +4,8 @@ import model.Component
 import model.State
 import model.Token
 import model.Type
-import persistence.JSONSerializer
 import persistence.CSSTokenExporter
+import persistence.JSONSerializer
 import service.ComponentService
 import service.TokenComponentService
 import service.TokenService
