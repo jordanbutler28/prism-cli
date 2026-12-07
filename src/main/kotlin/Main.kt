@@ -5,6 +5,7 @@ import model.State
 import model.Token
 import model.Type
 import persistence.JSONSerializer
+import persistence.CSSTokenExporter
 import service.ComponentService
 import service.TokenComponentService
 import service.TokenService
@@ -20,6 +21,7 @@ import java.io.File
 val tokenService = TokenService(JSONSerializer(File("tokens.json")))
 val componentService = ComponentService(JSONSerializer(File("components.json")))
 val tokenComponentService = TokenComponentService(JSONSerializer(File("tokenComponents.json")))
+private val cssTokenExporter = CSSTokenExporter()
 private val logger = KotlinLogging.logger {}
 
 fun main() {
@@ -56,6 +58,10 @@ fun main() {
                 println("Loaded saved data")
             }
 
+            7 -> {
+                exportTokensToCSS()
+            }
+
             0 -> {
                 save()
                 running = false
@@ -80,6 +86,7 @@ private fun printMainMenu() {
         4. Relational Search & Impact Reports
         5. Save Data
         6. Load Data
+        7. Export Tokens to CSS
         0. Exit
         
         """.trimIndent(),
@@ -624,5 +631,30 @@ fun load() {
     } catch (e: Exception) {
         logger.error(e) { "Error reading from file" }
         e.printStackTrace()
+    }
+}
+
+fun exportTokensToCSS() {
+    val tokens = tokenService.getTokens()
+    if (tokens.isEmpty()) {
+        println("No tokens available to export.")
+        return
+    }
+
+    val rawPath = readNonBlankLine("Enter output .css file path (e.g. tokens.css): ")
+    val targetFile = File(rawPath.trim())
+
+    try {
+        cssTokenExporter.exportToFile(tokens, targetFile)
+        val resolvedFile =
+            if (targetFile.path.endsWith(".css", ignoreCase = true)) {
+                targetFile
+            } else {
+                File("${targetFile.path}.css")
+            }
+        println("Exported ${tokens.size} token(s) to ${resolvedFile.path}.")
+    } catch (e: Exception) {
+        logger.error(e) { "Failed to export tokens to CSS" }
+        println("Could not export CSS file: ${e.message ?: "unknown error"}.")
     }
 }
