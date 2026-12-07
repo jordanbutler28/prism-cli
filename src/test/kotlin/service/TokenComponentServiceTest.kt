@@ -48,6 +48,20 @@ class TokenComponentServiceTest {
             assertTrue(emptyService.linkTokenToComponent(componentId = 3, tokenId = 7))
             assertFalse(emptyService.linkTokenToComponent(componentId = 3, tokenId = 7))
         }
+
+        @Test
+        fun `re-linking a previously unlinked pair is allowed`() {
+            assertTrue(populatedService.unlinkTokenFromComponent(componentId = 1, tokenId = 1))
+            assertTrue(populatedService.linkTokenToComponent(componentId = 1, tokenId = 1))
+            assertTrue(populatedService.getTokenIdsForComponent(componentId = 1).contains(1))
+        }
+
+        @Test
+        fun `re-linking after removeLinksForToken is allowed`() {
+            populatedService.removeLinksForToken(tokenId = 2)
+            assertTrue(populatedService.linkTokenToComponent(componentId = 1, tokenId = 2))
+            assertEquals(listOf(1), populatedService.getComponentIdsForToken(tokenId = 2))
+        }
     }
 
     @Nested
@@ -68,6 +82,12 @@ class TokenComponentServiceTest {
         fun `unlinking from one component does not remove link on another component`() {
             assertTrue(populatedService.unlinkTokenFromComponent(componentId = 1, tokenId = 2))
             assertEquals(listOf(2), populatedService.getComponentIdsForToken(tokenId = 2))
+        }
+
+        @Test
+        fun `unlinking the same pair twice returns false on second attempt`() {
+            assertTrue(populatedService.unlinkTokenFromComponent(componentId = 1, tokenId = 1))
+            assertFalse(populatedService.unlinkTokenFromComponent(componentId = 1, tokenId = 1))
         }
     }
 
@@ -99,6 +119,19 @@ class TokenComponentServiceTest {
 
             assertEquals(listOf(1), populatedService.getTokenIdsForComponent(componentId = 1))
             assertTrue(populatedService.getTokenIdsForComponent(componentId = 2).isEmpty())
+        }
+        // Inside LookupAndCleanup:
+        @Test
+        fun `getAllLinks returns empty list when no links exist and all links when populated`() {
+            assertTrue(emptyService.getAllLinks().isEmpty())
+            assertEquals(3, populatedService.getAllLinks().size)
+        }
+
+        @Test
+        fun `non-existent or boundary ids return empty results and false on unlink`() {
+            assertTrue(populatedService.getTokenIdsForComponent(componentId = 0).isEmpty())
+            assertTrue(populatedService.getComponentIdsForToken(tokenId = -1).isEmpty())
+            assertFalse(populatedService.unlinkTokenFromComponent(componentId = 0, tokenId = -1))
         }
     }
 }
