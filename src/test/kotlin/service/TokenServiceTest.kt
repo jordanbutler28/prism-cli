@@ -8,6 +8,12 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.io.TempDir
+import persistence.CSSTokenExporter
+import persistence.JSONSerializer
+import java.io.File
+import java.nio.file.Path
 
 class TokenServiceTest {
     private lateinit var emptyTokenService: TokenService
@@ -26,8 +32,8 @@ class TokenServiceTest {
         token4 = Token(0, "Card Radius", Type.BORDER_RADIUS, "8px")
         token5 = Token(0, "Elevation Low", Type.SHADOW, "0 2px 4px rgba(0,0,0,0.1)")
 
-        emptyTokenService = TokenService()
-        populatedTokenService = TokenService()
+        emptyTokenService = TokenService(JSONSerializer(File("tokens.json")))
+        populatedTokenService = TokenService(JSONSerializer(File("tokens.json")))
 
         populatedTokenService.addToken(token1)
         populatedTokenService.addToken(token2)
@@ -219,6 +225,173 @@ class TokenServiceTest {
         fun `getTokensByType returns empty list for unmatched type or empty service`() {
             assertTrue(populatedTokenService.getTokensByType("Shadow").isEmpty())
             assertTrue(emptyTokenService.getTokensByType("Colour").isEmpty())
+        }
+    }
+
+    @Nested
+    inner class Persistence {
+        @TempDir
+        lateinit var tempDir: Path
+
+        private fun tempJsonFile(name: String = "tokens.json"): File = tempDir.resolve(name).toFile()
+
+        @Test
+        fun `store writes tokens to json file`() {
+            val file = tempJsonFile()
+            val service = TokenService(JSONSerializer(file))
+            service.addToken(token1)
+            service.addToken(token2)
+
+            service.store()
+
+            assertTrue(file.exists())
+            assertTrue(file.length() > 0L)
+        }
+
+        @Test
+        fun `load restores stored tokens with all properties and ids`() {
+            val file = tempJsonFile()
+            val writer = TokenService(JSONSerializer(file))
+            writer.addToken(token1)
+            writer.addToken(token2)
+            writer.store()
+
+            val reader = TokenService(JSONSerializer(file))
+            reader.load()
+
+            val loaded = reader.getTokens()
+            assertEquals(2, loaded.size)
+            assertEquals(1, loaded[0].id)
+            assertEquals("Brand Primary", loaded[0].name)
+            assertEquals(Type.COLOUR, loaded[0].type)
+            assertEquals("#0057FF", loaded[0].value)
+
+            assertEquals(2, loaded[1].id)
+            assertEquals("Body Font Size", loaded[1].name)
+            assertEquals(Type.TYPOGRAPHY, loaded[1].type)
+            assertEquals("16px", loaded[1].value)
+        }
+
+        @Test
+        fun `load recovers lastId so newly added tokens receive next id`() {
+            val file = tempJsonFile()
+            val writer = TokenService(JSONSerializer(file))
+            writer.addToken(token1) // id 1
+            writer.addToken(token2) // id 2
+            writer.addToken(token3) // id 3
+            writer.store()
+
+            val reloaded = TokenService(JSONSerializer(file))
+            reloaded.load()
+            reloaded.addToken(token5)
+
+            val added = reloaded.getTokens().last()
+            assertEquals("Elevation Low", added.name)
+            assertEquals(4, added.id)
+        }
+
+        @Test
+        fun `store and load handle empty token list`() {
+            val file = tempJsonFile()
+            val writer = TokenService(JSONSerializer(file))
+            writer.store()
+
+            val reloaded = TokenService(JSONSerializer(file))
+            reloaded.load()
+
+            assertTrue(reloaded.getTokens().isEmpty())
+        }
+
+        @Test
+        fun `store reflects updates and deletions after reload`() {
+            val file = tempJsonFile()
+            val service = TokenService(JSONSerializer(file))
+            service.addToken(token1)
+            service.addToken(token2)
+            service.updateToken(1, Token(0, "Brand Primary Dark", Type.COLOUR, "#003399"))
+            service.deleteToken(2)
+            service.store()
+
+            val reloaded = TokenService(JSONSerializer(file))
+            reloaded.load()
+
+            val tokens = reloaded.getTokens()
+            assertEquals(1, tokens.size)
+            assertEquals(1, tokens[0].id)
+            assertEquals("Brand Primary Dark", tokens[0].name)
+            assertEquals("#003399", tokens[0].value)
+        }
+    }
+
+    @Nested
+    inner class CssExport {
+        @TempDir
+        lateinit var tempDir: Path
+
+        private val exporter = CSSTokenExporter()
+
+        @Test
+        fun `formatTokensAsCss outputs token-only root custom properties`() {
+            val service = TokenService(JSONSerializer(tempDir.resolve("tokens.json").toFile()))
+            service.addToken(token1)
+            service.addToken(token2)
+
+            val css = exporter.formatTokensAsCss(service.getTokens())
+
+            assertEquals(
+                """
+                :root {
+                  --brand-primary: #0057FF;
+                  --body-font-size: 16px;
+                }
+                """.trimIndent() + "\n",
+                css,
+            )
+            assertFalse(css.contains("Component"))
+        }
+
+        @Test
+        fun `sanitiseTokenName normalises spaces uppercase and punctuation`() {
+            assertEquals("brand-primary-bg-01", exporter.sanitiseTokenName("  Brand Primary / BG_01!  "))
+            assertEquals("spacing-base-md", exporter.sanitiseTokenName("---Spacing.Base.Md---"))
+            assertEquals("token", exporter.sanitiseTokenName("   ***   "))
+        }
+
+        @Test
+        fun `formatTokensAsCss handles empty token list cleanly`() {
+            val css = exporter.formatTokensAsCss(emptyList())
+            assertEquals(":root {\n}\n", css)
+        }
+
+        @Test
+        fun `exportToFile appends css extension creates directories and writes valid stylesheet`() {
+            val service = TokenService(JSONSerializer(tempDir.resolve("tokens.json").toFile()))
+            service.addToken(Token(0, "Accent / Hover_01!", Type.COLOUR, "#112233"))
+
+            val outputWithoutExtension = tempDir.resolve("nested/theme").toFile()
+            exporter.exportToFile(service.getTokens(), outputWithoutExtension)
+
+            val expectedFile = tempDir.resolve("nested/theme.css").toFile()
+            assertTrue(expectedFile.exists())
+            assertEquals(
+                """
+                :root {
+                  --accent-hover-01: #112233;
+                }
+                """.trimIndent() + "\n",
+                expectedFile.readText(Charsets.UTF_8),
+            )
+        }
+
+        @Test
+        fun `exportToFile throws when target path is an existing directory`() {
+            val existingDir = tempDir.resolve("blocked.css").toFile().apply { mkdirs() }
+            val service = TokenService(JSONSerializer(tempDir.resolve("tokens.json").toFile()))
+            service.addToken(token1)
+
+            assertThrows<Exception> {
+                exporter.exportToFile(service.getTokens(), existingDir)
+            }
         }
     }
 }
