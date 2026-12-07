@@ -1,6 +1,7 @@
 package service
 
 import model.Token
+import model.Type
 
 class TokenService {
     private var tokens = ArrayList<Token>()
@@ -27,4 +28,33 @@ class TokenService {
     }
 
     fun deleteToken(id: Int) : Boolean = tokens.removeIf { it.id == id }
+
+    /**
+     * Searches stored tokens whose [Token.name] or [Token.value] contains [query].
+     *
+     * @param query substring to match against token names and values (case-insensitive).
+     * @return list of matching [Token] instances.
+     */
+    fun searchTokens(query: String): List<Token> {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return tokens.toList()
+        return tokens.filter {
+            it.name.contains(trimmed, ignoreCase = true) ||
+                    it.value.contains(trimmed, ignoreCase = true)
+        }
+    }
+
+    /**
+     * Filters stored tokens matching the given [typeName] (display label or enum name).
+     *
+     * @param typeName token type display label or name to match (case-insensitive).
+     * @return list of matching [Token] instances.
+     */
+    fun getTokensByType(typeName: String): List<Token> {
+        val enumType = typeName.trim()
+        return tokens.filter {
+            it.type.display.equals(enumType, ignoreCase = true) ||
+                    it.type.name.equals(enumType, ignoreCase = true)
+        }
+    }
 }
