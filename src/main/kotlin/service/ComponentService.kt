@@ -78,6 +78,7 @@ class ComponentService(
     fun load() {
         val array = serializer.read(Array<Component>::class.java)
         components = array.toCollection(ArrayList())
+        lastId = components.maxOfOrNull { it.id } ?: 0
     }
 
     fun store() {

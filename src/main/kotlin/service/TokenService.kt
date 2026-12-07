@@ -67,6 +67,7 @@ class TokenService(
     fun load() {
         val array = serializer.read(Array<Token>::class.java)
         tokens = array.toCollection(ArrayList())
+        lastId = tokens.maxOfOrNull { it.id } ?: 0
     }
 
     fun store() {
