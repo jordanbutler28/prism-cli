@@ -187,4 +187,62 @@ class ComponentServiceTest {
             assertEquals(listOf(2, 3, 4), remainingIds)
         }
     }
+
+    @Nested
+    inner class SearchAndFilterComponents {
+        @Test
+        fun `searchComponentsByName matches partial names case-insensitively`() {
+            val matches = populatedComponentService.searchComponentsByName("button")
+            assertEquals(listOf(comp1), matches)
+
+            val upperMatches = populatedComponentService.searchComponentsByName("NAV BAR")
+            assertEquals(listOf(comp4), upperMatches)
+        }
+
+        @Test
+        fun `searchComponentsByName returns all stored components when query is blank`() {
+            assertEquals(
+                populatedComponentService.getComponents(),
+                populatedComponentService.searchComponentsByName(""),
+            )
+            assertEquals(
+                populatedComponentService.getComponents(),
+                populatedComponentService.searchComponentsByName("   "),
+            )
+        }
+
+        @Test
+        fun `searchComponentsByName returns empty list on non-match or empty service`() {
+            assertTrue(populatedComponentService.searchComponentsByName("Modal").isEmpty())
+            assertTrue(emptyComponentService.searchComponentsByName("Button").isEmpty())
+        }
+
+        @Test
+        fun `getComponentsByCategory matches display label or enum name case-insensitively`() {
+            assertEquals(listOf(comp2), populatedComponentService.getComponentsByCategory("Inputs"))
+            assertEquals(listOf(comp2), populatedComponentService.getComponentsByCategory("inputs"))
+            assertEquals(listOf(comp2), populatedComponentService.getComponentsByCategory("INPUTS"))
+        }
+
+        @Test
+        fun `getComponentsByCategory returns empty list for unadded category or empty service`() {
+            assertTrue(populatedComponentService.getComponentsByCategory("Overlays").isEmpty())
+            assertTrue(emptyComponentService.getComponentsByCategory("Actions").isEmpty())
+        }
+
+        @Test
+        fun `getComponentsByState matches display label or enum name case-insensitively`() {
+            assertEquals(listOf(comp2), populatedComponentService.getComponentsByState("Active"))
+            assertEquals(listOf(comp2), populatedComponentService.getComponentsByState("ACTIVE"))
+
+            val defaultComponents = populatedComponentService.getComponentsByState("Default")
+            assertEquals(listOf(comp1, comp3, comp4), defaultComponents)
+        }
+
+        @Test
+        fun `getComponentsByState returns empty list for unmatched state or empty service`() {
+            assertTrue(populatedComponentService.getComponentsByState("Disabled").isEmpty())
+            assertTrue(emptyComponentService.getComponentsByState("Default").isEmpty())
+        }
+    }
 }
