@@ -19,7 +19,7 @@ fun formatTokenValuePreview(
 
     val rgb = parseHexRgb(value) ?: return value
     val (r, g, b) = rgb
-    val swatch = "\u001B[48;2;$r;$g;${b}m  $ANSI_RESET \u001B[38;2;$r;$g;${b}m■$ANSI_RESET"
+    val swatch = "\u001B[48;2;$r;$g;${b}m   $ANSI_RESET"
     return "$swatch $value"
 }
 

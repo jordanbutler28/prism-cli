@@ -46,19 +46,14 @@ class AnsiColourTest {
             val formatted = formatTokenValuePreview("#2563EB", Type.COLOUR)
 
             assertNotNull(formatted)
-            assertTrue(formatted.contains("\u001B[48;2;37;99;235m"))
-            assertTrue(formatted.contains("\u001B[38;2;37;99;235m"))
-            assertTrue(formatted.contains("\u001B[0m"))
-            assertTrue(formatted.endsWith("#2563EB"))
+            assertEquals("\u001B[48;2;37;99;235m   \u001B[0m #2563EB", formatted)
         }
 
         @Test
         fun `formatTokenValuePreview expands shorthand RGB hex into 24-bit ANSI RGB values`() {
             val formatted = formatTokenValuePreview("#05f", Type.COLOUR)
 
-            assertTrue(formatted.contains("\u001B[48;2;0;85;255m"))
-            assertTrue(formatted.contains("\u001B[38;2;0;85;255m"))
-            assertTrue(formatted.contains("\u001B[0m"))
+            assertEquals("\u001B[48;2;0;85;255m   \u001B[0m #05f", formatted)
         }
 
         @Test
