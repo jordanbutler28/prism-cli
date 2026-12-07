@@ -7,6 +7,7 @@ import model.Type
 import service.ComponentService
 import service.TokenComponentService
 import service.TokenService
+import utils.formatTokenValuePreview
 import utils.isNonNegative
 import utils.readNextInt
 import utils.readNextLine
@@ -110,7 +111,7 @@ fun listAllTokens() {
         println("No tokens found.")
         return
     }
-    tokens.forEach { println(it) }
+    tokens.forEach { printTokenSummary(it) }
 }
 
 fun updateToken() {
@@ -164,7 +165,7 @@ fun searchTokensMenu() {
         println("No tokens matching '$query'.")
     } else {
         println("Matching tokens (${matches.size}):")
-        matches.forEach { println(it) }
+        matches.forEach { printTokenSummary(it) }
     }
 }
 
@@ -179,7 +180,7 @@ fun filterTokensByType() {
         println("No tokens found for type '${type}'.")
     } else {
         println("Tokens with type '${type}' (${matches.size}):")
-        matches.forEach { println(it) }
+        matches.forEach { printTokenSummary(it) }
     }
 }
 
@@ -472,7 +473,7 @@ fun tokenImpactReport() {
     val affectedIds = tokenComponentService.getComponentIdsForToken(tokenId).toSet()
     val affectedComponents = componentService.getComponents().filter { it.id in affectedIds }
 
-    println("\n=== Impact Report: Token #${token.id} '${token.name}' (${token.type.display}: ${token.value}) ===")
+    println("\n=== Impact Report: Token #${token.id} '${token.name}' (${token.type.display}: ${formatTokenValuePreview(token)}) ===")
     if (affectedComponents.isEmpty()) {
         println("No components currently use this token (safe to modify or remove).")
         return
@@ -503,7 +504,7 @@ fun componentDependencyReport() {
 
     println("Linked tokens (${linkedTokens.size}):")
     linkedTokens.forEach { token ->
-        println("  - #${token.id} ${token.name} [${token.type.display}] = ${token.value}")
+        println("  - #${token.id} ${token.name} [${token.type.display}] = ${formatTokenValuePreview(token)}")
     }
 }
 
@@ -523,7 +524,7 @@ fun tokenUsageSummaryReport() {
         .forEach { token ->
             val count = countsByTokenId[token.id] ?: 0
             val status = if (count == 0) " [UNUSED]" else ""
-            println("  - #${token.id} ${token.name} (${token.type.display}): $count component(s)$status")
+            println("  - #${token.id} ${token.name} (${token.type.display}: ${formatTokenValuePreview(token)}): $count component(s)$status")
         }
 }
 
@@ -552,4 +553,13 @@ fun systemOverviewReport() {
         
         """.trimIndent(),
     )
+}
+
+// Token Colour Preview Display Helper
+
+private fun printTokenSummary(token: Token) {
+    println("#${token.id}")
+    println("Name: ${token.name}")
+    println("Type: ${token.type.display}")
+    println("Value: ${formatTokenValuePreview(token)}")
 }
