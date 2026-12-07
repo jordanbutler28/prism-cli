@@ -4,10 +4,12 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import persistence.JSONSerializer
 import java.io.File
+import java.nio.file.Path
 
 class TokenComponentServiceTest {
     private lateinit var emptyService: TokenComponentService
@@ -179,6 +181,89 @@ class TokenComponentServiceTest {
             assertEquals(setOf(1, 2), links.map { it.tokenId }.toSet())
             assertEquals(setOf(1, 2), links.map { it.componentId }.toSet())
             assertTrue(emptyService.getAllLinks().isEmpty())
+        }
+    }
+
+    @Nested
+    inner class Persistence {
+        @TempDir
+        lateinit var tempDir: Path
+
+        private fun tempJsonFile(name: String = "tokenComponents.json"): File = tempDir.resolve(name).toFile()
+
+        @Test
+        fun `store writes links to json file`() {
+            val file = tempJsonFile()
+            val service = TokenComponentService(JSONSerializer(file))
+            service.linkTokenToComponent(componentId = 1, tokenId = 1)
+            service.linkTokenToComponent(componentId = 1, tokenId = 2)
+
+            service.store()
+
+            assertTrue(file.exists())
+            assertTrue(file.length() > 0L)
+        }
+
+        @Test
+        fun `load restores all stored token-component links`() {
+            val file = tempJsonFile()
+            val writer = TokenComponentService(JSONSerializer(file))
+            writer.linkTokenToComponent(componentId = 1, tokenId = 1)
+            writer.linkTokenToComponent(componentId = 1, tokenId = 2)
+            writer.linkTokenToComponent(componentId = 2, tokenId = 2)
+            writer.store()
+
+            val reader = TokenComponentService(JSONSerializer(file))
+            reader.load()
+
+            assertEquals(3, reader.getAllLinks().size)
+            assertEquals(listOf(1, 2), reader.getTokenIdsForComponent(componentId = 1))
+            assertEquals(listOf(2), reader.getTokenIdsForComponent(componentId = 2))
+            assertEquals(listOf(1, 2), reader.getComponentIdsForToken(tokenId = 2))
+        }
+
+        @Test
+        fun `reloaded service still blocks duplicate links`() {
+            val file = tempJsonFile()
+            val writer = TokenComponentService(JSONSerializer(file))
+            writer.linkTokenToComponent(componentId = 1, tokenId = 4)
+            writer.store()
+
+            val reloaded = TokenComponentService(JSONSerializer(file))
+            reloaded.load()
+
+            assertFalse(reloaded.linkTokenToComponent(componentId = 1, tokenId = 4))
+            assertEquals(1, reloaded.getAllLinks().size)
+        }
+
+        @Test
+        fun `store and load handle empty links list`() {
+            val file = tempJsonFile()
+            val writer = TokenComponentService(JSONSerializer(file))
+            writer.store()
+
+            val reloaded = TokenComponentService(JSONSerializer(file))
+            reloaded.load()
+
+            assertTrue(reloaded.getAllLinks().isEmpty())
+        }
+
+        @Test
+        fun `store reflects unlinks and cascade removals after reload`() {
+            val file = tempJsonFile()
+            val service = TokenComponentService(JSONSerializer(file))
+            service.linkTokenToComponent(componentId = 1, tokenId = 1)
+            service.linkTokenToComponent(componentId = 1, tokenId = 2)
+            service.linkTokenToComponent(componentId = 2, tokenId = 2)
+
+            service.unlinkTokenFromComponent(componentId = 1, tokenId = 1)
+            service.removeLinksForToken(tokenId = 2)
+            service.store()
+
+            val reloaded = TokenComponentService(JSONSerializer(file))
+            reloaded.load()
+
+            assertTrue(reloaded.getAllLinks().isEmpty())
         }
     }
 }
