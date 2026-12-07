@@ -184,4 +184,41 @@ class TokenServiceTest {
             assertEquals(listOf(2, 3, 4), remainingIds)
         }
     }
+
+    @Nested
+    inner class SearchAndFilterTokens {
+        @Test
+        fun `searchTokens matches by name or value case-insensitively`() {
+            val byName = populatedTokenService.searchTokens("BRAND")
+            assertEquals(listOf(token1), byName)
+
+            val byValue = populatedTokenService.searchTokens("#0057ff")
+            assertEquals(listOf(token1), byValue)
+        }
+
+        @Test
+        fun `searchTokens returns all tokens when query is blank or whitespace`() {
+            assertEquals(populatedTokenService.getTokens(), populatedTokenService.searchTokens(""))
+            assertEquals(populatedTokenService.getTokens(), populatedTokenService.searchTokens("   "))
+        }
+
+        @Test
+        fun `searchTokens returns empty list on non-match or empty service`() {
+            assertTrue(populatedTokenService.searchTokens("nonexistent-xyz").isEmpty())
+            assertTrue(emptyTokenService.searchTokens("brand").isEmpty())
+        }
+
+        @Test
+        fun `getTokensByType matches display label or enum name case-insensitively`() {
+            assertEquals(listOf(token1), populatedTokenService.getTokensByType("Colour"))
+            assertEquals(listOf(token1), populatedTokenService.getTokensByType("colour"))
+            assertEquals(listOf(token1), populatedTokenService.getTokensByType("COLOUR"))
+        }
+
+        @Test
+        fun `getTokensByType returns empty list for unmatched type or empty service`() {
+            assertTrue(populatedTokenService.getTokensByType("Shadow").isEmpty())
+            assertTrue(emptyTokenService.getTokensByType("Colour").isEmpty())
+        }
+    }
 }
