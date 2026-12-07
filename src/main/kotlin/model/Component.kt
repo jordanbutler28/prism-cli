@@ -5,8 +5,8 @@ package model
  *
  * @property display label shown in console output and prompts.
  */
-enum class Category (
-    val display: String
+enum class Category(
+    val display: String,
 ) {
     ACTIONS("Actions"),
     FEEDBACK("Feedback"),
@@ -16,7 +16,7 @@ enum class Category (
     DATA_DISPLAY("Data Display"),
     MEDIA("Media"),
     OVERLAYS("Overlays"),
-    OTHER("Other")
+    OTHER("Other"),
 }
 
 /**
@@ -24,8 +24,8 @@ enum class Category (
  *
  * @property display label shown in console output and prompts.
  */
-enum class State (
-    val display: String
+enum class State(
+    val display: String,
 ) {
     DEFAULT("Default"),
     ACTIVE("Active"),
@@ -44,10 +44,10 @@ enum class State (
  * @property minHeight minimum allowed height in non-negative units.
  * @constructor Creates a [Component] with default values when omitted.
  */
-data class Component (
+data class Component(
     var id: Int = 0,
     var name: String = "",
-    var category:  Category = Category.OTHER,
+    var category: Category = Category.OTHER,
     var state: State = State.DEFAULT,
     var minWidth: Int = 0,
     var minHeight: Int = 0,

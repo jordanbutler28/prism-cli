@@ -1,7 +1,7 @@
 package service
 
-import model.Component
 import model.Category
+import model.Component
 import model.State
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -100,25 +100,25 @@ class ComponentServiceTest {
     inner class UpdateComponents {
         @Test
         fun `update existing component returns true`() {
-            val updated = Component(0, "Updated Button",  Category.ACTIONS, State.DISABLED, 96, 48)
+            val updated = Component(0, "Updated Button", Category.ACTIONS, State.DISABLED, 96, 48)
             assertTrue(populatedComponentService.updateComponent(1, updated))
         }
 
         @Test
         fun `update non-existing component returns false`() {
-            val updated = Component(0, "Missing Component",  Category.ACTIONS, State.DEFAULT, 80, 40)
+            val updated = Component(0, "Missing Component", Category.ACTIONS, State.DEFAULT, 80, 40)
             assertFalse(populatedComponentService.updateComponent(99, updated))
         }
 
         @Test
         fun `update empty service returns false`() {
-            val updated = Component(0, "Updated Button",  Category.ACTIONS, State.HOVER, 80, 40)
+            val updated = Component(0, "Updated Button", Category.ACTIONS, State.HOVER, 80, 40)
             assertFalse(emptyComponentService.updateComponent(1, updated))
         }
 
         @Test
         fun `update existing component changes its stored values`() {
-            val updated = Component(0, "Secondary Button",  Category.ACTIONS, State.DISABLED, 100, 42)
+            val updated = Component(0, "Secondary Button", Category.ACTIONS, State.DISABLED, 100, 42)
             populatedComponentService.updateComponent(1, updated)
 
             val retrieved = populatedComponentService.getComponents().first { it.id == 1 }

@@ -1,20 +1,18 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
 import model.Category
-import model.State
 import model.Component
+import model.State
 import model.Token
 import model.Type
 import service.ComponentService
 import service.TokenComponentService
 import service.TokenService
 import utils.formatTokenValuePreview
-import utils.isNonNegative
 import utils.readNextInt
-import utils.readNextLine
 import utils.readNonBlankLine
 import utils.readValidCategory
-import utils.readValidState
 import utils.readValidDimension
+import utils.readValidState
 import utils.readValidType
 
 val tokenService = TokenService()
@@ -29,15 +27,30 @@ fun main() {
     while (running) {
         printMainMenu()
         when (readNextInt("Choose an option: ")) {
-            1 -> tokenMenu()
-            2 -> componentMenu()
-            3 -> associationMenu()
-            4 -> reportsMenu()
+            1 -> {
+                tokenMenu()
+            }
+
+            2 -> {
+                componentMenu()
+            }
+
+            3 -> {
+                associationMenu()
+            }
+
+            4 -> {
+                reportsMenu()
+            }
+
             0 -> {
                 running = false
                 println("Exiting Prism CLI.")
             }
-            else -> println("Invalid option. Please try again.")
+
+            else -> {
+                println("Invalid option. Please try again.")
+            }
         }
     }
 }
@@ -177,9 +190,9 @@ fun filterTokensByType() {
     val type = readValidType("Token type: ")
     val matches = tokenService.getTokensByType(type)
     if (matches.isEmpty()) {
-        println("No tokens found for type '${type}'.")
+        println("No tokens found for type '$type'.")
     } else {
-        println("Tokens with type '${type}' (${matches.size}):")
+        println("Tokens with type '$type' (${matches.size}):")
         matches.forEach { printTokenSummary(it) }
     }
 }

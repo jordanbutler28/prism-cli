@@ -1,8 +1,6 @@
 package service
 
 import model.Component
-import model.Category
-import model.State
 
 class ComponentService {
     private var components = ArrayList<Component>()
@@ -17,7 +15,10 @@ class ComponentService {
 
     fun getComponents(): List<Component> = components
 
-    fun updateComponent(id: Int, updated: Component) : Boolean {
+    fun updateComponent(
+        id: Int,
+        updated: Component,
+    ): Boolean {
         val index = components.indexOfFirst { it.id == id }
         if (index != -1) {
             val oldComponent = components[index]
@@ -28,7 +29,7 @@ class ComponentService {
         return false
     }
 
-    fun deleteComponent(id: Int) : Boolean = components.removeIf { it.id == id }
+    fun deleteComponent(id: Int): Boolean = components.removeIf { it.id == id }
 
     /**
      * Searches stored components whose [Component.name] contains [nameQuery].
@@ -52,7 +53,7 @@ class ComponentService {
         val enumCategory = categoryName.trim()
         return components.filter {
             it.category.display.equals(enumCategory, ignoreCase = true) ||
-                    it.category.name.equals(enumCategory, ignoreCase = true)
+                it.category.name.equals(enumCategory, ignoreCase = true)
         }
     }
 
@@ -66,7 +67,7 @@ class ComponentService {
         val enumState = stateName.trim()
         return components.filter {
             it.state.display.equals(enumState, ignoreCase = true) ||
-                    it.state.name.equals(enumState, ignoreCase = true)
+                it.state.name.equals(enumState, ignoreCase = true)
         }
     }
 }

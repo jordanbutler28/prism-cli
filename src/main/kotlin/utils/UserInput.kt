@@ -11,6 +11,7 @@ fun readNextInt(prompt: String = ""): Int {
         println("Please enter a valid integer")
     }
 }
+
 fun readNextLine(prompt: String = ""): String {
     print(prompt)
     return readlnOrNull() ?: ""

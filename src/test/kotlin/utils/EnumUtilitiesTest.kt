@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class EnumUtilitiesTest {
-    //is valid category
+    // is valid category
     @Test
     fun `isValidCategory returns true for valid categories regardless of case or whitespace`() {
         assertTrue(isValidCategory("Actions"))
@@ -21,7 +21,8 @@ class EnumUtilitiesTest {
         assertFalse(isValidCategory("   "))
         assertFalse(isValidCategory(null))
     }
-    //is valid state
+
+    // is valid state
     @Test
     fun `isValidState returns true for valid states regardless of case or whitespace`() {
         assertTrue(isValidState("Default"))
@@ -37,6 +38,7 @@ class EnumUtilitiesTest {
         assertFalse(isValidState("   "))
         assertFalse(isValidState(null))
     }
+
     // is valid type
     @Test
     fun `isValidType returns true for valid token types regardless of case or whitespace`() {

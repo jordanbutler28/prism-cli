@@ -5,7 +5,10 @@ import model.TokenComponent
 class TokenComponentService {
     private val tokenComponents = ArrayList<TokenComponent>()
 
-    fun linkTokenToComponent(componentId: Int, tokenId: Int, ): Boolean {
+    fun linkTokenToComponent(
+        componentId: Int,
+        tokenId: Int,
+    ): Boolean {
         if (tokenComponents.any { it.componentId == componentId && it.tokenId == tokenId }) {
             return false
         }
@@ -13,8 +16,10 @@ class TokenComponentService {
         return true
     }
 
-    fun unlinkTokenFromComponent(componentId: Int, tokenId: Int, ): Boolean =
-        tokenComponents.removeIf { it.componentId == componentId && it.tokenId == tokenId }
+    fun unlinkTokenFromComponent(
+        componentId: Int,
+        tokenId: Int,
+    ): Boolean = tokenComponents.removeIf { it.componentId == componentId && it.tokenId == tokenId }
 
     fun getTokenIdsForComponent(componentId: Int): List<Int> =
         tokenComponents
@@ -40,5 +45,4 @@ class TokenComponentService {
      * @return list of all [TokenComponent] links currently stored.
      */
     fun getAllLinks(): List<TokenComponent> = tokenComponents.toList()
-
 }

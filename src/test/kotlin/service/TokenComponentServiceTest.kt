@@ -120,6 +120,7 @@ class TokenComponentServiceTest {
             assertEquals(listOf(1), populatedService.getTokenIdsForComponent(componentId = 1))
             assertTrue(populatedService.getTokenIdsForComponent(componentId = 2).isEmpty())
         }
+
         // Inside LookupAndCleanup:
         @Test
         fun `getAllLinks returns empty list when no links exist and all links when populated`() {
