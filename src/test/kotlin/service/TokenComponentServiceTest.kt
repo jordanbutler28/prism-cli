@@ -48,6 +48,20 @@ class TokenComponentServiceTest {
             assertTrue(emptyService.linkTokenToComponent(componentId = 3, tokenId = 7))
             assertFalse(emptyService.linkTokenToComponent(componentId = 3, tokenId = 7))
         }
+
+        @Test
+        fun `re-linking a previously unlinked pair is allowed`() {
+            assertTrue(populatedService.unlinkTokenFromComponent(componentId = 1, tokenId = 1))
+            assertTrue(populatedService.linkTokenToComponent(componentId = 1, tokenId = 1))
+            assertTrue(populatedService.getTokenIdsForComponent(componentId = 1).contains(1))
+        }
+
+        @Test
+        fun `re-linking after removeLinksForToken is allowed`() {
+            populatedService.removeLinksForToken(tokenId = 2)
+            assertTrue(populatedService.linkTokenToComponent(componentId = 1, tokenId = 2))
+            assertEquals(listOf(1), populatedService.getComponentIdsForToken(tokenId = 2))
+        }
     }
 
     @Nested
@@ -68,6 +82,12 @@ class TokenComponentServiceTest {
         fun `unlinking from one component does not remove link on another component`() {
             assertTrue(populatedService.unlinkTokenFromComponent(componentId = 1, tokenId = 2))
             assertEquals(listOf(2), populatedService.getComponentIdsForToken(tokenId = 2))
+        }
+
+        @Test
+        fun `unlinking the same pair twice returns false on second attempt`() {
+            assertTrue(populatedService.unlinkTokenFromComponent(componentId = 1, tokenId = 1))
+            assertFalse(populatedService.unlinkTokenFromComponent(componentId = 1, tokenId = 1))
         }
     }
 
@@ -99,6 +119,63 @@ class TokenComponentServiceTest {
 
             assertEquals(listOf(1), populatedService.getTokenIdsForComponent(componentId = 1))
             assertTrue(populatedService.getTokenIdsForComponent(componentId = 2).isEmpty())
+        }
+        // Inside LookupAndCleanup:
+        @Test
+        fun `getAllLinks returns empty list when no links exist and all links when populated`() {
+            assertTrue(emptyService.getAllLinks().isEmpty())
+            assertEquals(3, populatedService.getAllLinks().size)
+        }
+
+        @Test
+        fun `non-existent or boundary ids return empty results and false on unlink`() {
+            assertTrue(populatedService.getTokenIdsForComponent(componentId = 0).isEmpty())
+            assertTrue(populatedService.getComponentIdsForToken(tokenId = -1).isEmpty())
+            assertFalse(populatedService.unlinkTokenFromComponent(componentId = 0, tokenId = -1))
+        }
+    }
+
+    @Nested
+    inner class UsageAndImpactQueries {
+        @Test
+        fun `token impact returns all dependent component ids or empty when unused`() {
+            assertEquals(listOf(1, 2), populatedService.getComponentIdsForToken(tokenId = 2))
+            assertEquals(listOf(1), populatedService.getComponentIdsForToken(tokenId = 1))
+            assertTrue(populatedService.getComponentIdsForToken(tokenId = 99).isEmpty())
+            assertTrue(emptyService.getComponentIdsForToken(tokenId = 2).isEmpty())
+        }
+
+        @Test
+        fun `component dependency returns all linked token ids or empty when unlinked`() {
+            assertEquals(listOf(1, 2), populatedService.getTokenIdsForComponent(componentId = 1))
+            assertEquals(listOf(2), populatedService.getTokenIdsForComponent(componentId = 2))
+            assertTrue(populatedService.getTokenIdsForComponent(componentId = 99).isEmpty())
+            assertTrue(emptyService.getTokenIdsForComponent(componentId = 1).isEmpty())
+        }
+
+        @Test
+        fun `usage counts per token reflect active links and update after unlink or removal`() {
+            val initialCounts = populatedService.getAllLinks().groupingBy { it.tokenId }.eachCount()
+            assertEquals(1, initialCounts[1])
+            assertEquals(2, initialCounts[2])
+            assertEquals(null, initialCounts[3]) // Unused token has 0 links
+
+            populatedService.unlinkTokenFromComponent(componentId = 2, tokenId = 2)
+            val afterUnlinkCounts = populatedService.getAllLinks().groupingBy { it.tokenId }.eachCount()
+            assertEquals(1, afterUnlinkCounts[2])
+
+            populatedService.removeLinksForToken(tokenId = 2)
+            val afterRemoveCounts = populatedService.getAllLinks().groupingBy { it.tokenId }.eachCount()
+            assertEquals(null, afterRemoveCounts[2])
+        }
+
+        @Test
+        fun `distinct linked tokens and components match active associations`() {
+            val links = populatedService.getAllLinks()
+            assertEquals(3, links.size)
+            assertEquals(setOf(1, 2), links.map { it.tokenId }.toSet())
+            assertEquals(setOf(1, 2), links.map { it.componentId }.toSet())
+            assertTrue(emptyService.getAllLinks().isEmpty())
         }
     }
 }
