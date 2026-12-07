@@ -69,6 +69,8 @@ private fun tokenMenu() {
             2. List Tokens
             3. Update Token
             4. Delete Token
+            5. Search Tokens by name/value
+            6. Filter By Type
             0. Back
             
             """.trimIndent(),
@@ -78,6 +80,8 @@ private fun tokenMenu() {
             2 -> listAllTokens()
             3 -> updateToken()
             4 -> deleteToken()
+            5 -> searchTokensMenu()
+            6 -> filterTokensByType()
             0 -> inMenu = false
             else -> println("Invalid option. Please try again.")
         }
@@ -146,6 +150,36 @@ fun deleteToken() {
         println("Token $id deleted and its links cleaned up.")
     } else {
         println("Token $id not found.")
+    }
+}
+
+fun searchTokensMenu() {
+    if (tokenService.getTokens().isEmpty()) {
+        println("No tokens stored.")
+        return
+    }
+    val query = readNonBlankLine("Enter search term (name or value): ")
+    val matches = tokenService.searchTokens(query)
+    if (matches.isEmpty()) {
+        println("No tokens matching '$query'.")
+    } else {
+        println("Matching tokens (${matches.size}):")
+        matches.forEach { println(it) }
+    }
+}
+
+fun filterTokensByType() {
+    if (tokenService.getTokens().isEmpty()) {
+        println("No tokens stored.")
+        return
+    }
+    val type = readValidType("Token type: ")
+    val matches = tokenService.getTokensByType(type)
+    if (matches.isEmpty()) {
+        println("No tokens found for type '${type}'.")
+    } else {
+        println("Tokens with type '${type}' (${matches.size}):")
+        matches.forEach { println(it) }
     }
 }
 
