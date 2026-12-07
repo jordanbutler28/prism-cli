@@ -1,7 +1,6 @@
 package service
 
 import model.Token
-import model.Type
 
 class TokenService {
     private var tokens = ArrayList<Token>()
@@ -16,7 +15,10 @@ class TokenService {
 
     fun getTokens(): List<Token> = tokens
 
-    fun updateToken(id: Int, updated: Token) : Boolean {
+    fun updateToken(
+        id: Int,
+        updated: Token,
+    ): Boolean {
         val index = tokens.indexOfFirst { it.id == id }
         if (index != -1) {
             val oldToken = tokens[index]
@@ -27,7 +29,7 @@ class TokenService {
         return false
     }
 
-    fun deleteToken(id: Int) : Boolean = tokens.removeIf { it.id == id }
+    fun deleteToken(id: Int): Boolean = tokens.removeIf { it.id == id }
 
     /**
      * Searches stored tokens whose [Token.name] or [Token.value] contains [query].
@@ -40,7 +42,7 @@ class TokenService {
         if (trimmed.isEmpty()) return tokens.toList()
         return tokens.filter {
             it.name.contains(trimmed, ignoreCase = true) ||
-                    it.value.contains(trimmed, ignoreCase = true)
+                it.value.contains(trimmed, ignoreCase = true)
         }
     }
 
@@ -54,7 +56,7 @@ class TokenService {
         val enumType = typeName.trim()
         return tokens.filter {
             it.type.display.equals(enumType, ignoreCase = true) ||
-                    it.type.name.equals(enumType, ignoreCase = true)
+                it.type.name.equals(enumType, ignoreCase = true)
         }
     }
 }

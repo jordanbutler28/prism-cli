@@ -26,21 +26,29 @@ fun formatTokenValuePreview(
 /**
  * Convenience overload for formatting a [Token] value in CLI listings and reports.
  */
-fun formatTokenValuePreview(token: Token): String =
-    formatTokenValuePreview(value = token.value, tokenType = token.type)
+fun formatTokenValuePreview(token: Token): String = formatTokenValuePreview(value = token.value, tokenType = token.type)
 
 internal fun parseHexRgb(raw: String): Triple<Int, Int, Int>? {
     val cleaned = raw.trim().removePrefix("#")
-    val expanded = when (cleaned.length) {
-        3 -> buildString(6) {
-            for (ch in cleaned) {
-                append(ch)
-                append(ch)
+    val expanded =
+        when (cleaned.length) {
+            3 -> {
+                buildString(6) {
+                    for (ch in cleaned) {
+                        append(ch)
+                        append(ch)
+                    }
+                }
+            }
+
+            6 -> {
+                cleaned
+            }
+
+            else -> {
+                return null
             }
         }
-        6 -> cleaned
-        else -> return null
-    }
 
     if (!expanded.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) {
         return null

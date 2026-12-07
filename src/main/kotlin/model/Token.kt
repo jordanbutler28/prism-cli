@@ -5,8 +5,8 @@ package model
  *
  * @property display label shown in console output and prompts.
  */
-enum class Type (
-    val display: String
+enum class Type(
+    val display: String,
 ) {
     COLOUR("Colour"),
     TYPOGRAPHY("Typography"),
@@ -27,7 +27,7 @@ enum class Type (
  * @property value concrete token value (such as a colour hex code or size).
  * @constructor Creates a [Token] with default values when omitted.
  */
-class Token (
+class Token(
     var id: Int = 0,
     var name: String = "",
     var type: Type = Type.OTHER,

@@ -1,9 +1,5 @@
 package utils
 
-import model.Category
-import model.State
-import model.Type
-
 fun readValidCategory(prompt: String): String {
     var input = readNextLine(prompt)
     do {
